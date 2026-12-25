@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (MSVC) - game and tests
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: cmake --preset windows -DHOCKEY_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: cmake --build --preset release --parallel
+      - name: Test
+        run: ctest --preset release
+
+  linux:
+    name: Linux (GCC) - logic and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DHOCKEY_BUILD_GAME=OFF -DHOCKEY_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

@@ -33,6 +33,10 @@ public:
     [[nodiscard]] Difficulty difficulty() const { return difficulty_; }
     [[nodiscard]] const Match& match() const { return match_; }
     [[nodiscard]] std::optional<Side> lastScorer() const { return lastScorer_; }
+    // How far through the goal celebration we are, from 0 to 1.
+    [[nodiscard]] float celebrationProgress() const {
+        return static_cast<float>(1.0 - celebration_.remainingSeconds() / kCelebrationSeconds);
+    }
 
     // The two most recent physics states, for render interpolation.
     [[nodiscard]] const PhysicsWorld& world() const { return world_; }

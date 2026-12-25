@@ -18,6 +18,15 @@ Vector2 toScreen(Vec2 rinkPosition) {
     return {screen.x, screen.y};
 }
 
+Color particleColor(ParticleKind kind) {
+    switch (kind) {
+        case ParticleKind::LeftConfetti: return kLeftTeam;
+        case ParticleKind::RightConfetti: return kRightTeam;
+        case ParticleKind::Spark: break;
+    }
+    return kSpark;
+}
+
 void drawPaddle(Vec2 position, Color color) {
     DrawCircleV(toScreen(position), Paddle::kRadius, ColorBrightness(color, -0.3f));
     DrawCircleV(toScreen(position), Paddle::kRadius - 5.0f, color);
@@ -26,7 +35,8 @@ void drawPaddle(Vec2 position, Color color) {
 
 }  // namespace
 
-void Renderer::draw(const Game& game, float alpha) const {
+void Renderer::draw(const Game& game, const ParticleSystem& particles, const DebugOverlay& overlay,
+                    float alpha) const {
     const PhysicsWorld& previous = game.previousWorld();
     const PhysicsWorld& current = game.world();
 
@@ -38,8 +48,17 @@ void Renderer::draw(const Game& game, float alpha) const {
     }
     drawPaddle(lerp(previous.leftPaddle().position(), current.leftPaddle().position(), alpha), kLeftTeam);
     drawPaddle(lerp(previous.rightPaddle().position(), current.rightPaddle().position(), alpha), kRightTeam);
+    drawParticles(particles);
     drawHud(game);
+    overlay.draw(particles.particles().size());
     EndDrawing();
+}
+
+void Renderer::drawParticles(const ParticleSystem& particles) const {
+    for (const Particle& particle : particles.particles()) {
+        const float life = 1.0f - particle.age / particle.lifetime;
+        DrawCircleV(toScreen(particle.position), particle.radius * life, Fade(particleColor(particle.kind), life));
+    }
 }
 
 void Renderer::drawRink(const Rink& rink) const {

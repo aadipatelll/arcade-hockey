@@ -9,10 +9,13 @@ include(Catch)
 
 add_executable(hockey_tests
   AiControllerTests.cpp
+  Benchmarks.cpp
   CollisionTests.cpp
   FixedTimestepTests.cpp
+  FrameStatsTests.cpp
   GameTests.cpp
   MatchTests.cpp
+  ParticleTests.cpp
   PhysicsWorldTests.cpp
   PuckTests.cpp
   StateMachineTests.cpp)

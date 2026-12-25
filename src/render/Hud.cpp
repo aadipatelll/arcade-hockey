@@ -5,6 +5,7 @@
 
 #include <raylib.h>
 
+#include <algorithm>
 #include <array>
 
 namespace hockey {
@@ -49,13 +50,17 @@ void drawMainMenu(Difficulty selected) {
         y += 56;
     }
     drawCentered("ENTER or click to play", kCenterX, 530, 30, RAYWHITE);
-    drawCentered("Move: mouse, WASD or arrows     Pause: P or Esc", kCenterX, 620, 22, palette::kNet);
+    drawCentered("Move: mouse, WASD or arrows     Pause: P or Esc     Stats: F3", kCenterX, 620, 22, palette::kNet);
 }
 
-void drawGoalMessage(std::optional<Side> scorer) {
+void drawGoalMessage(std::optional<Side> scorer, float progress) {
     const bool playerScored = scorer == Side::Left;
-    drawCentered(playerScored ? "GOAL!" : "CPU SCORES", kCenterX, 200, 100,
-                 playerScored ? palette::kLeftTeam : palette::kRightTeam);
+    const Color color = playerScored ? palette::kLeftTeam : palette::kRightTeam;
+    // A quick flash, while the text pops in slightly too large and settles.
+    const float intro = std::max(1.0f - progress * 5.0f, 0.0f);
+    DrawRectangle(0, 0, Window::kWidth, Window::kHeight, Fade(color, 0.35f * intro));
+    const int size = 100 + static_cast<int>(50.0f * intro);
+    drawCentered(playerScored ? "GOAL!" : "CPU SCORES", kCenterX, 250 - size / 2, size, color);
 }
 
 void drawGameOver(const Match& match) {
@@ -82,7 +87,7 @@ void drawHud(const Game& game) {
             drawCentered("PAUSED", kCenterX, 260, 90, RAYWHITE);
             drawCentered("P or Esc to resume     M for menu", kCenterX, 390, 28, palette::kNet);
             break;
-        case GameState::GoalScored: drawGoalMessage(game.lastScorer()); break;
+        case GameState::GoalScored: drawGoalMessage(game.lastScorer(), game.celebrationProgress()); break;
         case GameState::GameOver: drawGameOver(game.match()); break;
     }
 }
