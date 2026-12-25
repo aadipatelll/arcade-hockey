@@ -8,9 +8,13 @@ list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
 add_executable(hockey_tests
+  AiControllerTests.cpp
   CollisionTests.cpp
   FixedTimestepTests.cpp
+  GameTests.cpp
+  MatchTests.cpp
   PhysicsWorldTests.cpp
-  PuckTests.cpp)
+  PuckTests.cpp
+  StateMachineTests.cpp)
 target_link_libraries(hockey_tests PRIVATE hockey_logic hockey_warnings Catch2::Catch2WithMain)
 catch_discover_tests(hockey_tests)

@@ -1,18 +1,15 @@
 #include "render/Renderer.hpp"
 
+#include "render/Hud.hpp"
+#include "render/Palette.hpp"
+
 #include <raylib.h>
 
 namespace hockey {
 namespace {
 
-constexpr Color kBackground{18, 24, 38, 255};
-constexpr Color kIce{232, 241, 248, 255};
-constexpr Color kBoards{70, 90, 120, 255};
-constexpr Color kRedLine{205, 60, 70, 255};
-constexpr Color kNet{150, 165, 185, 255};
-constexpr Color kPuck{25, 28, 35, 255};
-constexpr Color kLeftTeam{35, 110, 220, 255};
-constexpr Color kRightTeam{225, 85, 45, 255};
+using namespace palette;
+
 constexpr float kNetDepth = 34.0f;
 constexpr float kBoardThickness = 6.0f;
 
@@ -29,13 +26,19 @@ void drawPaddle(Vec2 position, Color color) {
 
 }  // namespace
 
-void Renderer::draw(const PhysicsWorld& previous, const PhysicsWorld& current, float alpha) const {
+void Renderer::draw(const Game& game, float alpha) const {
+    const PhysicsWorld& previous = game.previousWorld();
+    const PhysicsWorld& current = game.world();
+
     BeginDrawing();
     ClearBackground(kBackground);
     drawRink(current.rink());
-    DrawCircleV(toScreen(lerp(previous.puck().position(), current.puck().position(), alpha)), Puck::kRadius, kPuck);
+    if (game.state() != GameState::MainMenu) {  // It would sit behind the menu text.
+        DrawCircleV(toScreen(lerp(previous.puck().position(), current.puck().position(), alpha)), Puck::kRadius, kPuck);
+    }
     drawPaddle(lerp(previous.leftPaddle().position(), current.leftPaddle().position(), alpha), kLeftTeam);
     drawPaddle(lerp(previous.rightPaddle().position(), current.rightPaddle().position(), alpha), kRightTeam);
+    drawHud(game);
     EndDrawing();
 }
 

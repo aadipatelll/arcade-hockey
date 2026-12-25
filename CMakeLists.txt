@@ -21,7 +21,11 @@ endif()
 
 # Pure game logic. Must never link raylib, so it stays testable without a window.
 add_library(hockey_logic STATIC
+  src/ai/AiController.cpp
   src/core/FixedTimestep.cpp
+  src/game/Game.cpp
+  src/game/Match.cpp
+  src/game/StateMachine.cpp
   src/physics/Collision.cpp
   src/physics/Paddle.cpp
   src/physics/PhysicsWorld.cpp
@@ -40,6 +44,7 @@ if(HOCKEY_BUILD_GAME)
 
   add_executable(arcade_hockey
     src/main.cpp
+    src/render/Hud.cpp
     src/render/PlayerInput.cpp
     src/render/Renderer.cpp
     src/render/Window.cpp)

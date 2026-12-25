@@ -1,5 +1,5 @@
 #include "core/FixedTimestep.hpp"
-#include "physics/PhysicsWorld.hpp"
+#include "game/Game.hpp"
 #include "render/PlayerInput.hpp"
 #include "render/Renderer.hpp"
 #include "render/Window.hpp"
@@ -8,11 +8,29 @@
 
 #include <cstdlib>
 #include <exception>
+#include <random>
 
 namespace {
 
 constexpr double kStepSeconds = 1.0 / 60.0;
-constexpr float kServeSpeed = 250.0f;
+
+// Applies this frame's menu keys. Returns false when the player asks to quit.
+bool handleMenuKeys(hockey::Game& game) {
+    using hockey::Difficulty;
+    using hockey::GameState;
+
+    const bool inMenu = game.state() == GameState::MainMenu;
+    if (IsKeyPressed(KEY_ESCAPE) && inMenu) {
+        return false;
+    }
+    if (IsKeyPressed(KEY_ONE)) game.selectDifficulty(Difficulty::Easy);
+    if (IsKeyPressed(KEY_TWO)) game.selectDifficulty(Difficulty::Medium);
+    if (IsKeyPressed(KEY_THREE)) game.selectDifficulty(Difficulty::Hard);
+    if (IsKeyPressed(KEY_ENTER) || (inMenu && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))) game.startMatch();
+    if (IsKeyPressed(KEY_P) || IsKeyPressed(KEY_ESCAPE)) game.togglePause();
+    if (IsKeyPressed(KEY_M)) game.returnToMenu();
+    return true;
+}
 
 void run() {
     using namespace hockey;
@@ -21,25 +39,18 @@ void run() {
     const Renderer renderer;
     PlayerInput input;
     FixedTimestep timestep(kStepSeconds);
-    PhysicsWorld world;
-    PhysicsWorld previous = world;
+    Game game(std::random_device{}());
 
-    while (!window.shouldClose()) {
+    while (!window.shouldClose() && handleMenuKeys(game)) {
         input.poll();
 
         const int steps = timestep.advance(GetFrameTime());
         for (int i = 0; i < steps; ++i) {
             constexpr float dt = static_cast<float>(kStepSeconds);
-            previous = world;
-            const StepEvents events = world.step({.left = input.desiredVelocity(world.leftPaddle(), dt), .right = {}}, dt);
-            if (events.goalBy) {
-                // Serve towards the side that conceded.
-                world.faceOff({events.goalBy == Side::Left ? kServeSpeed : -kServeSpeed, 0.0f});
-                previous = world;  // Do not interpolate across the reset.
-            }
+            game.step(input.desiredVelocity(game.world().leftPaddle(), dt), dt);
         }
 
-        renderer.draw(previous, world, timestep.alpha());
+        renderer.draw(game, timestep.alpha());
     }
 }
 

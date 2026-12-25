@@ -7,8 +7,6 @@ PhysicsWorld::PhysicsWorld(const Rink& rink)
 
 StepEvents PhysicsWorld::step(const PaddleCommands& commands, float dt) {
     StepEvents events;
-    const Vec2 puckStart = puck_.position();
-
     left_.move(commands.left, dt);
     right_.move(commands.right, dt);
     puck_.integrate(dt);
@@ -18,7 +16,7 @@ StepEvents PhysicsWorld::step(const PaddleCommands& commands, float dt) {
 
     // Walls go last so a paddle can never push the puck out of the rink. If that leaves
     // the puck pinned between the two, the paddle gives way instead.
-    events.wallHit = puck_.collideWithRink(rink_, puckStart);
+    events.wallHit = puck_.collideWithRink(rink_);
     separatePaddleFromPuck(left_);
     separatePaddleFromPuck(right_);
 

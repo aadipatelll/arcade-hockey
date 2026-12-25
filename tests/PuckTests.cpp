@@ -14,9 +14,8 @@ constexpr float kDt = 1.0f / 60.0f;
 constexpr Rink kRink{};
 
 bool stepInRink(Puck& puck) {
-    const Vec2 start = puck.position();
     puck.integrate(kDt);
-    return puck.collideWithRink(kRink, start);
+    return puck.collideWithRink(kRink);
 }
 
 }  // namespace
@@ -64,9 +63,9 @@ TEST_CASE("Puck shot through the goal mouth scores for the other side", "[puck]"
     CHECK(right.scoringSide(kRink) == Side::Left);
 }
 
-TEST_CASE("A goal needs the whole puck over the line", "[puck]") {
-    CHECK_FALSE(Puck({-Puck::kRadius + 1, 300}).scoringSide(kRink));
-    CHECK(Puck({-Puck::kRadius - 1, 300}).scoringSide(kRink) == Side::Right);
+TEST_CASE("A goal counts once the puck's centre crosses the line", "[puck]") {
+    CHECK_FALSE(Puck({1, 300}).scoringSide(kRink));
+    CHECK(Puck({-1, 300}).scoringSide(kRink) == Side::Right);
 }
 
 TEST_CASE("Puck rebounds off a goal post", "[puck]") {
@@ -74,10 +73,4 @@ TEST_CASE("Puck rebounds off a goal post", "[puck]") {
     CHECK(stepInRink(puck));
     CHECK(puck.velocity().x > 0.0f);
     CHECK(puck.velocity().y > 0.0f);  // Deflected towards the middle of the mouth.
-}
-
-TEST_CASE("Puck inside the net cannot leave through its sides", "[puck]") {
-    Puck puck({-5, kRink.goalTop() + Puck::kRadius + 1}, {0, -900});
-    CHECK(stepInRink(puck));
-    CHECK(puck.position().y == kRink.goalTop() + Puck::kRadius);
 }

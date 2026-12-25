@@ -10,7 +10,7 @@ enum class Side { Left, Right };
 struct Rink {
     float width = 1200.0f;
     float height = 600.0f;
-    float goalWidth = 200.0f;
+    float goalWidth = 240.0f;
 
     [[nodiscard]] constexpr Vec2 center() const { return {width / 2.0f, height / 2.0f}; }
     [[nodiscard]] constexpr float goalTop() const { return (height - goalWidth) / 2.0f; }

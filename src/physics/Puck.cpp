@@ -14,25 +14,8 @@ void Puck::integrate(float dt) {
     position_ += velocity_ * dt;
 }
 
-bool Puck::collideWithRink(const Rink& rink, Vec2 previousPosition) {
+bool Puck::collideWithRink(const Rink& rink) {
     bool bounced = false;
-
-    // Restricts y to [top, bottom], shared by the side boards and the inside of the nets.
-    const auto confineY = [&](float top, float bottom) {
-        if (position_.y < top + kRadius) {
-            position_.y = top + kRadius;
-            bounced |= bounceOffWall({0.0f, 1.0f});
-        } else if (position_.y > bottom - kRadius) {
-            position_.y = bottom - kRadius;
-            bounced |= bounceOffWall({0.0f, -1.0f});
-        }
-    };
-
-    const bool wasInNet = previousPosition.x < 0.0f || previousPosition.x > rink.width;
-    if (wasInNet) {
-        confineY(rink.goalTop(), rink.goalBottom());
-        return bounced;
-    }
 
     const std::array posts{Vec2{0.0f, rink.goalTop()}, Vec2{0.0f, rink.goalBottom()},
                            Vec2{rink.width, rink.goalTop()}, Vec2{rink.width, rink.goalBottom()}};
@@ -43,7 +26,13 @@ bool Puck::collideWithRink(const Rink& rink, Vec2 previousPosition) {
         }
     }
 
-    confineY(0.0f, rink.height);
+    if (position_.y < kRadius) {
+        position_.y = kRadius;
+        bounced |= bounceOffWall({0.0f, 1.0f});
+    } else if (position_.y > rink.height - kRadius) {
+        position_.y = rink.height - kRadius;
+        bounced |= bounceOffWall({0.0f, -1.0f});
+    }
 
     if (!rink.inGoalMouth(position_.y)) {
         if (position_.x < kRadius) {
@@ -63,10 +52,10 @@ void Puck::resolveContact(const Contact& contact, Vec2 surfaceVelocity, float re
 }
 
 std::optional<Side> Puck::scoringSide(const Rink& rink) const {
-    if (position_.x < -kRadius) {
+    if (position_.x < 0.0f) {
         return Side::Right;
     }
-    if (position_.x > rink.width + kRadius) {
+    if (position_.x > rink.width) {
         return Side::Left;
     }
     return std::nullopt;

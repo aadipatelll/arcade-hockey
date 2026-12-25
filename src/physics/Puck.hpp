@@ -20,14 +20,14 @@ public:
     void integrate(float dt);
 
     // Keeps the puck inside the rink, letting it pass through the goal mouths.
-    // previousPosition is where the puck was at the start of the step.
     // Returns true if the puck bounced.
-    bool collideWithRink(const Rink& rink, Vec2 previousPosition);
+    bool collideWithRink(const Rink& rink);
 
     // Pushes the puck out of a moving body along the contact and bounces it.
     void resolveContact(const Contact& contact, Vec2 surfaceVelocity, float restitution);
 
-    // The side that scored, once the whole puck is over a goal line.
+    // The side that scored, once the puck's centre is over a goal line. As on a real air
+    // hockey table the puck drops into the slot there; a paddle could no longer reach it.
     [[nodiscard]] std::optional<Side> scoringSide(const Rink& rink) const;
 
     void setVelocity(Vec2 velocity) { velocity_ = clampLength(velocity, kMaxSpeed); }

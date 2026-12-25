@@ -12,6 +12,7 @@ Window::Window(const char* title) {
     if (!IsWindowReady()) {
         throw std::runtime_error("Could not open the game window");
     }
+    SetExitKey(KEY_NULL);  // Esc pauses; the game decides when it quits.
 }
 
 Window::~Window() {
