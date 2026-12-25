@@ -10,7 +10,7 @@ namespace hockey {
 class Puck {
 public:
     static constexpr float kRadius = 20.0f;
-    static constexpr float kMaxSpeed = 1100.0f;
+    static constexpr float kMaxSpeed = 850.0f;
     static constexpr float kFriction = 0.35f;  // Exponential decay rate, per second.
     static constexpr float kWallRestitution = 0.9f;
 

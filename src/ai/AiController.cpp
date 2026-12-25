@@ -8,7 +8,7 @@ namespace {
 
 constexpr float kContactDistance = Paddle::kRadius + Puck::kRadius;
 constexpr float kDefendFromEndWall = 110.0f;
-constexpr float kIncomingShotSpeed = 450.0f;  // Faster than this, block instead of attacking.
+constexpr float kIncomingShotSpeed = 380.0f;  // Faster than this, block instead of attacking.
 constexpr float kWindUpDistance = kContactDistance + 20.0f;
 constexpr float kAlignTolerance = 14.0f;
 constexpr float kMaxLeadSeconds = 0.4f;
@@ -17,11 +17,11 @@ constexpr float kMaxLeadSeconds = 0.4f;
 
 AiSettings settingsFor(Difficulty difficulty) {
     switch (difficulty) {
-        case Difficulty::Easy: return {.reactionSeconds = 0.35f, .aimError = 170.0f, .maxSpeed = 300.0f};
-        case Difficulty::Medium: return {.reactionSeconds = 0.18f, .aimError = 100.0f, .maxSpeed = 480.0f};
+        case Difficulty::Easy: return {.reactionSeconds = 0.35f, .aimError = 170.0f, .maxSpeed = 270.0f};
+        case Difficulty::Medium: return {.reactionSeconds = 0.18f, .aimError = 100.0f, .maxSpeed = 420.0f};
         case Difficulty::Hard: break;
     }
-    return {.reactionSeconds = 0.10f, .aimError = 60.0f, .maxSpeed = 620.0f};
+    return {.reactionSeconds = 0.10f, .aimError = 60.0f, .maxSpeed = 520.0f};
 }
 
 float reflectedY(float y, float dy, const Rink& rink) {

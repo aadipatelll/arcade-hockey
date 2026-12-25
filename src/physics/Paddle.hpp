@@ -9,7 +9,7 @@ namespace hockey {
 class Paddle {
 public:
     static constexpr float kRadius = 36.0f;
-    static constexpr float kMaxSpeed = 800.0f;
+    static constexpr float kMaxSpeed = 1800.0f;
     static constexpr float kRestitution = 0.9f;
 
     Paddle(Side side, const Rink& rink);

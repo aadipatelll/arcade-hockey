@@ -36,7 +36,7 @@ TEST_CASE("Hitting the puck launches it away from the paddle", "[world]") {
         hit = world.step({.left = {Paddle::kMaxSpeed, 0}, .right = {}}, kDt).paddleHit.has_value();
     }
     REQUIRE(hit);
-    CHECK(world.puck().velocity().x > Paddle::kMaxSpeed);
+    CHECK(world.puck().velocity().x > 0.99f * Puck::kMaxSpeed);
     CHECK(length(world.puck().velocity()) <= Puck::kMaxSpeed + 0.01f);
 }
 

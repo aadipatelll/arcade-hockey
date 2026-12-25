@@ -7,6 +7,9 @@
 namespace hockey {
 namespace {
 
+// Slower than the mouse limit: keys are all-or-nothing, so full speed would be hard to steer.
+constexpr float kKeyboardSpeed = 850.0f;
+
 float axis(bool negative, bool positive) {
     return static_cast<float>(positive) - static_cast<float>(negative);
 }
@@ -32,8 +35,7 @@ Vec2 PlayerInput::desiredVelocity(const Paddle& paddle, float dt) const {
     if (usingMouse_) {
         return (mouseTarget_ - paddle.position()) * (1.0f / dt);
     }
-    // Paddle::move caps the speed, so diagonals are no faster than straight lines.
-    return keyDirection_ * Paddle::kMaxSpeed;
+    return clampLength(keyDirection_ * kKeyboardSpeed, kKeyboardSpeed);
 }
 
 }  // namespace hockey
