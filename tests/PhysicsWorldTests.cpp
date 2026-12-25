@@ -40,6 +40,32 @@ TEST_CASE("Hitting the puck launches it away from the paddle", "[world]") {
     CHECK(length(world.puck().velocity()) <= Puck::kMaxSpeed + 0.01f);
 }
 
+TEST_CASE("One long push counts as one hit", "[world]") {
+    PhysicsWorld world;
+    world.faceOff({-250, 0});
+    for (int i = 0; i < 45; ++i) {
+        world.step({}, kDt);  // Let the puck drift well into the left half.
+    }
+    // The paddle outruns the puck, so it stays in contact for several steps.
+    int hits = 0;
+    for (int i = 0; i < 30; ++i) {
+        hits += world.step({.left = {Paddle::kMaxSpeed, 0}, .right = {}}, kDt).paddleHit.has_value();
+    }
+    CHECK(hits == 1);
+}
+
+TEST_CASE("Contact tracker reports only the start of each contact", "[world]") {
+    ContactTracker tracker;
+    CHECK(tracker.update(true, kDt));
+    CHECK_FALSE(tracker.update(true, kDt));
+    CHECK_FALSE(tracker.update(false, kDt));  // A gap of one step is still the same contact.
+    CHECK_FALSE(tracker.update(true, kDt));
+    for (int i = 0; i < 10; ++i) {
+        CHECK_FALSE(tracker.update(false, kDt));
+    }
+    CHECK(tracker.update(true, kDt));
+}
+
 TEST_CASE("A goal is reported and a face-off resets positions", "[world]") {
     PhysicsWorld world;
     world.faceOff({-1000, 0});

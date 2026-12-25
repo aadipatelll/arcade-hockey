@@ -11,12 +11,12 @@ StepEvents PhysicsWorld::step(const PaddleCommands& commands, float dt) {
     right_.move(commands.right, dt);
     puck_.integrate(dt);
 
-    collidePuckWithPaddle(left_, events);
-    collidePuckWithPaddle(right_, events);
+    collidePuckWithPaddle(left_, leftContact_, dt, events);
+    collidePuckWithPaddle(right_, rightContact_, dt, events);
 
     // Walls go last so a paddle can never push the puck out of the rink. If that leaves
     // the puck pinned between the two, the paddle gives way instead.
-    events.wallHit = puck_.collideWithRink(rink_);
+    events.wallHit = wallContact_.update(puck_.collideWithRink(rink_), dt);
     separatePaddleFromPuck(left_);
     separatePaddleFromPuck(right_);
 
@@ -28,12 +28,19 @@ void PhysicsWorld::faceOff(Vec2 puckVelocity) {
     puck_ = Puck(rink_.center(), puckVelocity);
     left_ = Paddle(Side::Left, rink_);
     right_ = Paddle(Side::Right, rink_);
+    leftContact_ = {};
+    rightContact_ = {};
+    wallContact_ = {};
 }
 
-void PhysicsWorld::collidePuckWithPaddle(const Paddle& paddle, StepEvents& events) {
-    if (const auto contact = intersect(puck_.circle(), paddle.circle())) {
+void PhysicsWorld::collidePuckWithPaddle(const Paddle& paddle, ContactTracker& tracker, float dt, StepEvents& events) {
+    const auto contact = intersect(puck_.circle(), paddle.circle());
+    const bool isNewHit = tracker.update(contact.has_value(), dt);
+    if (contact) {
         puck_.resolveContact(*contact, paddle.velocity(), Paddle::kRestitution);
-        events.paddleHit = paddle.position() + contact->normal * Paddle::kRadius;
+        if (isNewHit) {
+            events.paddleHit = paddle.position() + contact->normal * Paddle::kRadius;
+        }
     }
 }
 
